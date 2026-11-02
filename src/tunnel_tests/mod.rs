@@ -1,6 +1,9 @@
 //! Runs a [`Tunnel`] against a fake edge: a local QUIC server that plays the
 //! edge side of the protocol, one step at a time.
 
+#[cfg(feature = "http")]
+mod bench;
+
 use std::{
     future::Future,
     net::SocketAddr,
