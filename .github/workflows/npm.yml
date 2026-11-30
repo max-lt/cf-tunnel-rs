@@ -65,6 +65,9 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run build --target ${{ matrix.target }} ${{ matrix.flags }}
+        env:
+          # ring needs __ARM_ARCH, which the gcc of the glibc 2.17 toolchain does not define.
+          CFLAGS_aarch64_unknown_linux_gnu: ${{ matrix.target == 'aarch64-unknown-linux-gnu' && '-D__ARM_ARCH=8' || '' }}
       - name: Load the binary
         if: matrix.smoke
         run: node --input-type=module -e "const m = await import('./native/index.js'); if (typeof m.startTunnel !== 'function') process.exit(1)"
