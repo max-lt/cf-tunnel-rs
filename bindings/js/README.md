@@ -55,8 +55,8 @@ The tests use the fake edge of `cf-tunnel-rs`. The `testing` Cargo feature adds 
 
 ## Release
 
-1. Set the version in `package.json`.
-2. Push the tag `js-v<version>`, for example `js-v0.1.0`.
+1. Set the same version in `Cargo.toml` and in `bindings/js/package.json`.
+2. Push the tag `v<version>`, for example `v0.1.1`.
 
 The `npm` workflow builds the 7 binaries, runs the tests, and publishes 8
 packages: `cloudflare-tunnel` and one package per platform. It skips a package

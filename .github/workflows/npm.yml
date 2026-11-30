@@ -2,7 +2,7 @@ name: npm
 
 on:
   push:
-    tags: ["js-v*"]
+    tags: ["v*"]
   pull_request:
     paths: ["bindings/js/**", "src/**", "Cargo.*", ".github/workflows/npm.yml"]
   workflow_dispatch:
@@ -101,9 +101,11 @@ jobs:
       # Trusted publishing needs npm 11.5.1 or later.
       - run: npm install -g npm@latest
       - run: bun install --frozen-lockfile
-      - name: Check that the tag matches the version
+      - name: Check that the tag matches both versions
         if: github.ref_type == 'tag'
-        run: test "js-v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+        run: |
+          test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+          grep -qx "version = \"${GITHUB_REF_NAME#v}\"" ../../Cargo.toml
       - uses: actions/download-artifact@v4
         with:
           pattern: binary-*

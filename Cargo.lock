@@ -170,7 +170,7 @@ dependencies = [
 
 [[package]]
 name = "cf-tunnel-js"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cf-tunnel-rs",
  "napi",
@@ -182,7 +182,7 @@ dependencies = [
 
 [[package]]
 name = "cf-tunnel-rs"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "axum",
