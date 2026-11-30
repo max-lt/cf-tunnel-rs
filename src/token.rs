@@ -27,7 +27,7 @@ impl Token {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "testing"))]
 impl Token {
     /// A well-formed token that no edge knows.
     pub(crate) fn sample() -> Self {

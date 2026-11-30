@@ -228,8 +228,8 @@ pub(crate) fn response_bytes(error: Option<&str>, metadata: &[(&str, &str)]) -> 
     out
 }
 
-/// What the edge writes at the start of a request stream, for tests.
-#[cfg(test)]
+/// What the edge writes at the start of a request stream, for the fake edge.
+#[cfg(any(test, feature = "testing"))]
 pub(crate) fn request_bytes(kind: StreamKind, dest: &str, metadata: &[(&str, &str)]) -> Vec<u8> {
     let mut b = Builder::new();
     let root = b.init_root(1, 2);

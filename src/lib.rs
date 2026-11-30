@@ -28,6 +28,10 @@ pub mod http;
 mod interop_tests;
 mod proto;
 mod stream;
+/// A fake edge for tests, here and in the JS binding. Not a stable API.
+#[cfg(any(test, feature = "testing"))]
+#[doc(hidden)]
+pub mod testing;
 mod token;
 mod tunnel;
 #[cfg(test)]

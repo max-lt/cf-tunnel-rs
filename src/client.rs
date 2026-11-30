@@ -35,7 +35,7 @@ pub struct ClientConfig {
     /// Reported to the edge as the client version.
     pub version: String,
     /// Trusted in place of the Cloudflare roots, so a test can run a fake edge.
-    #[cfg(test)]
+    #[cfg(any(test, feature = "testing"))]
     pub(crate) roots: Option<rustls::RootCertStore>,
 }
 
@@ -47,13 +47,13 @@ impl ClientConfig {
             conn_index: 0,
             client_id: Uuid::new_v4(),
             version: concat!("cf-tunnel-rs-", env!("CARGO_PKG_VERSION")).to_owned(),
-            #[cfg(test)]
+            #[cfg(any(test, feature = "testing"))]
             roots: None,
         }
     }
 
     fn trusted_roots(&self) -> Result<rustls::RootCertStore, Error> {
-        #[cfg(test)]
+        #[cfg(any(test, feature = "testing"))]
         if let Some(roots) = &self.roots {
             return Ok(roots.clone());
         }

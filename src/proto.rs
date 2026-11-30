@@ -232,7 +232,8 @@ pub(crate) fn registration_from(results: Struct<'_>) -> Result<ConnectionDetails
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "testing"))]
+#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) mod fake_edge {
     //! Messages an edge would send, for tests.
 

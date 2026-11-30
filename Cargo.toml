@@ -17,6 +17,7 @@ httparse = { version = "1.10.1", optional = true }
 hyper = { version = "1", default-features = false, features = ["http1", "server"], optional = true }
 hyper-util = { version = "0.1", default-features = false, features = ["tokio"], optional = true }
 quinn = "0.11"
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"], optional = true }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
@@ -46,6 +47,8 @@ http = [
 ]
 # Upgrades WebSocket requests, so an axum `WebSocketUpgrade` route works.
 websocket = ["http", "dep:httparse", "dep:hyper", "dep:hyper-util"]
+# Exposes a fake edge for the tests of the JS binding. Not a stable API.
+testing = ["dep:rcgen"]
 
 [[example]]
 name = "hello"
