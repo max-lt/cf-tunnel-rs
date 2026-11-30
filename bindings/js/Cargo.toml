@@ -1,0 +1,27 @@
+[package]
+name = "cf-tunnel-js"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+description = "Node-API binding of cf-tunnel-rs, for Bun and Node.js"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+# The tests run in JS, against the built library.
+test = false
+
+[dependencies]
+cf-tunnel-rs = { path = "../.." }
+napi = { version = "3.16", default-features = false, features = ["napi8", "async", "tokio_rt"] }
+napi-derive = "3.7"
+quinn = "0.11"
+tokio = { version = "1", features = ["sync", "time", "macros"] }
+
+[build-dependencies]
+napi-build = "2.7"
+
+[features]
+# Exposes the fake edge of cf-tunnel-rs, for the JS tests. Off in releases.
+testing = ["cf-tunnel-rs/testing"]

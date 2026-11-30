@@ -1,0 +1,25 @@
+{
+  "name": "cf-tunnel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Client library for Cloudflare Tunnel over QUIC, for Bun and Node.js",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "napi": {
+    "binaryName": "cf-tunnel"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^3.11.1",
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  },
+  "exports": {
+    ".": "./lib/index.ts"
+  },
+  "scripts": {
+    "build": "napi build --platform --esm --release --strip --output-dir native",
+    "build:test": "napi build --platform --esm --features testing --output-dir native",
+    "test": "bun run build:test && bun test",
+    "typecheck": "tsc"
+  }
+}
