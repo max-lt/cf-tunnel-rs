@@ -60,4 +60,5 @@ The tests use the fake edge of `cf-tunnel-rs`. The `testing` Cargo feature adds 
 
 The `npm` workflow builds the 7 binaries, runs the tests, and publishes 8
 packages: `cloudflare-tunnel` and one package per platform. It skips a package
-that npm already has at this version. Run the workflow by hand for a dry run.
+that npm already has at this version. A pull request or a manual run builds and
+tests, and publishes nothing.

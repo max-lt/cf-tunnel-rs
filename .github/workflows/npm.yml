@@ -6,11 +6,6 @@ on:
   pull_request:
     paths: ["bindings/js/**", "src/**", "Cargo.*", ".github/workflows/npm.yml"]
   workflow_dispatch:
-    inputs:
-      publish:
-        description: Publish to npm. Off runs npm publish --dry-run.
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -87,7 +82,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    if: github.event_name != 'pull_request'
+    if: startsWith(github.ref, 'refs/tags/v')
     needs: [test, build]
     runs-on: ubuntu-latest
     environment: npm
@@ -105,7 +100,6 @@ jobs:
       - run: npm install -g npm@latest
       - run: bun install --frozen-lockfile
       - name: Check that the tag matches both versions
-        if: github.ref_type == 'tag'
         run: |
           test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
           grep -qx "version = \"${GITHUB_REF_NAME#v}\"" ../../Cargo.toml
@@ -123,12 +117,9 @@ jobs:
       # Fails when a target in package.json has no binary.
       - run: bunx napi artifacts --output-dir artifacts
       - name: Publish
-        env:
-          PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
         run: |
           version=$(node -p 'require("./package.json").version')
           flags="--access public --provenance"
-          [ "$PUBLISH" = true ] || flags="$flags --dry-run"
 
           publish() {
             name=$(node -p "require('./$1/package.json').name")
