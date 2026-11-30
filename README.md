@@ -106,7 +106,8 @@ Those tests skip when the tool is missing.
 
 ## License
 
-MIT OR Apache-2.0.
+MIT, see [LICENSE](LICENSE).
 
 The files in `tests/schema/` and `roots/` come from `cloudflare/cloudflared`
-(Apache-2.0) and `capnproto/capnproto` (MIT).
+(Apache-2.0, text in [`tests/schema/LICENSE-APACHE`](tests/schema/LICENSE-APACHE))
+and `capnproto/capnproto` (MIT).

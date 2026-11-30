@@ -3,7 +3,7 @@ name = "cf-tunnel-js"
 version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
-license = "MIT OR Apache-2.0"
+license = "MIT"
 description = "Node-API binding of cf-tunnel-rs, for Bun and Node.js"
 publish = false
 

@@ -2,7 +2,7 @@
   "name": "cloudflare-tunnel",
   "version": "0.1.1",
   "description": "Client library for Cloudflare Tunnel over QUIC, for Bun and Node.js. Not affiliated with Cloudflare.",
-  "license": "MIT OR Apache-2.0",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/max-lt/cf-tunnel-rs.git",
