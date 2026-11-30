@@ -1,7 +1,7 @@
 {
   "name": "cloudflare-tunnel",
   "version": "0.1.0",
-  "description": "Client library for Cloudflare Tunnel over QUIC, for Bun and Node.js",
+  "description": "Client library for Cloudflare Tunnel over QUIC, for Bun and Node.js. Not affiliated with Cloudflare.",
   "license": "MIT OR Apache-2.0",
   "repository": {
     "type": "git",

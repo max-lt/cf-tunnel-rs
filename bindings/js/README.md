@@ -2,6 +2,9 @@
 
 A Node-API binding of `cf-tunnel-rs`. It runs on Bun 1.4 and on Node.js 26.
 
+This project is not affiliated with Cloudflare. Cloudflare can change the edge
+protocol without notice.
+
 ```
 bun add cloudflare-tunnel
 ```
