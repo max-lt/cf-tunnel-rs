@@ -1,25 +1,53 @@
 {
-  "name": "cf-tunnel",
+  "name": "cloudflare-tunnel",
   "version": "0.1.0",
-  "private": true,
   "description": "Client library for Cloudflare Tunnel over QUIC, for Bun and Node.js",
   "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/max-lt/cf-tunnel-rs.git",
+    "directory": "bindings/js"
+  },
   "type": "module",
-  "napi": {
-    "binaryName": "cf-tunnel"
-  },
-  "devDependencies": {
-    "@napi-rs/cli": "^3.11.1",
-    "@types/bun": "^1.4.5",
-    "typescript": "^7.0.2"
-  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./lib/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "native/index.js",
+    "native/index.d.ts"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "napi": {
+    "binaryName": "cloudflare-tunnel",
+    "targets": [
+      "aarch64-apple-darwin",
+      "x86_64-apple-darwin",
+      "x86_64-unknown-linux-gnu",
+      "aarch64-unknown-linux-gnu",
+      "x86_64-unknown-linux-musl",
+      "aarch64-unknown-linux-musl",
+      "x86_64-pc-windows-msvc"
+    ]
   },
   "scripts": {
     "build": "napi build --platform --esm --release --strip --output-dir native",
     "build:test": "napi build --platform --esm --features testing --output-dir native",
+    "build:ts": "tsc -p tsconfig.build.json",
     "test": "bun run build:test && bun test",
     "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^3.11.1",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
   }
 }

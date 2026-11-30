@@ -1,0 +1,142 @@
+name: npm
+
+on:
+  push:
+    tags: ["js-v*"]
+  pull_request:
+    paths: ["bindings/js/**", "src/**", "Cargo.*", ".github/workflows/npm.yml"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to npm. Off runs npm publish --dry-run.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: bindings/js
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run test
+      - run: bun run typecheck
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: aarch64-apple-darwin, os: macos-latest, smoke: true }
+          - { target: x86_64-apple-darwin, os: macos-latest }
+          # glibc 2.17 toolchain, so the binary loads on old distributions.
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest, flags: --use-napi-cross, smoke: true }
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-latest, flags: --use-napi-cross }
+          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest, flags: --cross-compile }
+          - { target: aarch64-unknown-linux-musl, os: ubuntu-latest, flags: --cross-compile }
+          - { target: x86_64-pc-windows-msvc, os: windows-latest, smoke: true }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - if: matrix.flags == '--cross-compile'
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.1
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build --target ${{ matrix.target }} ${{ matrix.flags }}
+      - name: Load the binary
+        if: matrix.smoke
+        run: node --input-type=module -e "const m = await import('./native/index.js'); if (typeof m.startTunnel !== 'function') process.exit(1)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binary-${{ matrix.target }}
+          path: bindings/js/native/*.node
+          if-no-files-found: error
+      # The loader is the same on every target.
+      - if: matrix.target == 'x86_64-unknown-linux-gnu'
+        uses: actions/upload-artifact@v4
+        with:
+          name: loader
+          path: |
+            bindings/js/native/index.js
+            bindings/js/native/index.d.ts
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@latest
+      - run: bun install --frozen-lockfile
+      - name: Check that the tag matches the version
+        if: github.ref_type == 'tag'
+        run: test "js-v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: binary-*
+          path: bindings/js/artifacts
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: loader
+          path: bindings/js/native
+      - run: bun run build:ts
+      - run: bunx napi create-npm-dirs
+      # Fails when a target in package.json has no binary.
+      - run: bunx napi artifacts --output-dir artifacts
+      - name: Publish
+        env:
+          PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          flags="--access public --provenance"
+          [ "$PUBLISH" = true ] || flags="$flags --dry-run"
+
+          publish() {
+            name=$(node -p "require('./$1/package.json').name")
+            if npm view "$name@$version" version > /dev/null 2>&1; then
+              echo "$name@$version is on npm already"
+              return
+            fi
+            (cd "$1" && npm publish $flags)
+          }
+
+          for dir in npm/*; do
+            publish "$dir"
+            npm pkg set "optionalDependencies.$(node -p "require('./$dir/package.json').name")=$version"
+          done
+
+          publish .

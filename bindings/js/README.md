@@ -1,13 +1,18 @@
-# cf-tunnel (JS)
+# cloudflare-tunnel
 
 A Node-API binding of `cf-tunnel-rs`. It runs on Bun 1.4 and on Node.js 26.
 
-The package is not on npm. Build it from this folder.
+```
+bun add cloudflare-tunnel
+```
+
+npm installs one prebuilt binary for the platform: macOS (arm64, x64), Linux
+(arm64, x64, glibc 2.17 or later, musl) and Windows (x64).
 
 ## Usage
 
 ```ts
-import { Tunnel } from "cf-tunnel";
+import { Tunnel } from "cloudflare-tunnel";
 
 const tunnel = await Tunnel.start({ token: process.env.TUNNEL_TOKEN! });
 
@@ -44,3 +49,12 @@ bun run typecheck
 ```
 
 The tests use the fake edge of `cf-tunnel-rs`. The `testing` Cargo feature adds it to the debug build. The release build does not contain it.
+
+## Release
+
+1. Set the version in `package.json`.
+2. Push the tag `js-v<version>`, for example `js-v0.1.0`.
+
+The `npm` workflow builds the 7 binaries, runs the tests, and publishes 8
+packages: `cloudflare-tunnel` and one package per platform. It skips a package
+that npm already has at this version. Run the workflow by hand for a dry run.
